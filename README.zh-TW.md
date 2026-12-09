@@ -12,6 +12,7 @@
 [![CUDA](https://img.shields.io/badge/CUDA-13.2-green.svg)](https://developer.nvidia.com/cuda-toolkit)
 [![NVIDIA NeMo](https://img.shields.io/badge/built%20on-NeMo%20Speech%203.0-76b900.svg)](https://github.com/NVIDIA-NeMo/Speech)
 [![Model](https://img.shields.io/badge/model-Parakeet--TDT-orange.svg)](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2)
+![Status](https://img.shields.io/badge/status-on%20hold-lightgrey.svg)
 [![GitHub stars](https://img.shields.io/github/stars/charles1018/NemoScribe?style=social)](https://github.com/charles1018/NemoScribe)
 
 [English](README.md) | **繁體中文**
@@ -21,6 +22,10 @@
 </div>
 
 ---
+
+> [!NOTE]
+> **專案狀態：暫時停止開發（On Hold，2026-12-09 起）**
+> NemoScribe 目前暫停主動開發。現有程式碼與鎖定環境（`NeMo Speech 3.0` + `nvidia/parakeet-tdt-0.6b-v2`）仍維持可正常運作；僅在 NVIDIA 上游發布適合消費級 GPU（約 8 GB VRAM）、且實測明顯超越現行開源替代方案的新一代離線 NeMo ASR 模型時，才會恢復開發。（截至 2026-12，`parakeet-tdt-0.6b-v2` 權重自 2025-04 起未更新；`nemotron-labs-unified-asr-0.6b` 屬串流／多語 NeMo 3.1 路線；`NVIDIA-Nemotron-3.5-Transcribe-30B-A4B` 則為 30B MoE 語音大模型，不屬 `.nemo` Parakeet-TDT 管線且超出 8 GB VRAM。）
 
 **NemoScribe** 是一個命令列**語音轉文字字幕產生器**，能將影片檔案（MP4、MKV、AVI、MOV、WebM）轉換為時間精確的 **SRT 字幕**——完全在你自己的機器上執行。基於 [NVIDIA NeMo Speech](https://github.com/NVIDIA-NeMo/Speech) ASR 框架建構，預設使用 [Parakeet-TDT](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) 模型，提供最先進的英文**自動語音辨識（ASR）**與字詞級時間戳記，並透過分段推論支援長達 3 小時的音訊。
 
