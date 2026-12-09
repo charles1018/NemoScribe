@@ -82,7 +82,13 @@ video.mp4 ─► FFmpeg ─► VAD 語音偵測 ─► NeMo ASR (Parakeet-TDT) �
 ### FFmpeg 安裝
 
 - **Windows**：從 [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) 下載，解壓縮後將 `bin` 資料夾加入 PATH
-- **Linux**：`sudo apt install ffmpeg`
+- **Linux（Debian / Ubuntu / Linux Mint）**：`sudo apt install ffmpeg`
+- **Linux（Fedora）**：先啟用 [RPM Fusion](https://rpmfusion.org/Configuration)（`free` 軟體庫）以取得完整編解碼器支援，再安裝 `ffmpeg`：
+  ```bash
+  sudo dnf install ffmpeg
+  # 若系統已安裝 Fedora 預設的 ffmpeg-free，改用下列指令替換：
+  sudo dnf swap ffmpeg-free ffmpeg --allowerasing
+  ```
 
 ## 📦 安裝步驟
 
@@ -154,6 +160,12 @@ explicit = true
 ```bash
 uv sync
 ```
+
+### Fedora 環境說明
+
+- **NVIDIA 驅動與 CUDA**：請從 RPM Fusion（`nonfree`）安裝專有 NVIDIA 驅動與 CUDA 使用者空間函式庫（例如 `akmod-nvidia` 與 `xorg-x11-drv-nvidia-cuda`），並以 `nvidia-smi` 確認 GPU 正常偵測。由於 PyTorch `cu132` wheel 已內含 CUDA 執行期函式庫，僅執行推論時不需要另外安裝系統級 CUDA Toolkit。
+- **Python 3.12**：新版 Fedora 內建的系統 Python 版本較新（例如 Fedora 45 為 Python 3.15）。執行 `uv sync --python 3.12` 時，`uv` 會自動下載並使用受管理的 Python 3.12，不會影響系統 Python。
+- **已驗證環境**：已於 Fedora 45（RTX 3070 Laptop GPU、NVIDIA 驅動 `620.73.04`、RPM Fusion `ffmpeg 9.0.2`、`uv`、Python 3.12.16、PyTorch `2.15.0+cu132`、NeMo Speech `3.0.0`）驗證通過 `check_cuda.py`、23 項單元測試與端對端 `ab_test.vad=true` 轉錄。
 
 ### 選用：LLM 後處理
 

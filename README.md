@@ -82,7 +82,13 @@ video.mp4 ─► FFmpeg ─► VAD speech detection ─► NeMo ASR (Parakeet-TD
 ### FFmpeg Installation
 
 - **Windows**: Download from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/), extract, add `bin` folder to PATH
-- **Linux**: `sudo apt install ffmpeg`
+- **Linux (Debian / Ubuntu / Linux Mint)**: `sudo apt install ffmpeg`
+- **Linux (Fedora)**: Enable [RPM Fusion](https://rpmfusion.org/Configuration) (`free`) for full codec support, then install `ffmpeg`:
+  ```bash
+  sudo dnf install ffmpeg
+  # If Fedora's ffmpeg-free is already installed, replace it with:
+  sudo dnf swap ffmpeg-free ffmpeg --allowerasing
+  ```
 
 ## 📦 Installation
 
@@ -154,6 +160,12 @@ Then re-sync:
 ```bash
 uv sync
 ```
+
+### Fedora Notes
+
+- **NVIDIA Driver & CUDA**: Install the proprietary NVIDIA driver and CUDA user-space libraries from RPM Fusion (`nonfree`), e.g. `akmod-nvidia` and `xorg-x11-drv-nvidia-cuda`, and confirm GPU detection with `nvidia-smi`. Because the PyTorch `cu132` wheels bundle the CUDA runtime libraries, a separate system CUDA Toolkit is not required for inference.
+- **Python 3.12**: Newer Fedora releases ship a newer system Python (for example, Python 3.15 on Fedora 45). Running `uv sync --python 3.12` automatically downloads and uses a uv-managed Python 3.12 without affecting the system Python.
+- **Verified Environment**: Verified on Fedora 45 (RTX 3070 Laptop GPU, NVIDIA driver `620.73.04`, RPM Fusion `ffmpeg 9.0.2`, `uv`, Python 3.12.16, PyTorch `2.15.0+cu132`, NeMo Speech `3.0.0`) across `check_cuda.py`, the 23-test suite, and end-to-end `ab_test.vad=true` transcription.
 
 ### Optional: LLM Post-processing
 
