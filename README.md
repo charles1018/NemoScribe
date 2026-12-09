@@ -12,6 +12,7 @@
 [![CUDA](https://img.shields.io/badge/CUDA-13.2-green.svg)](https://developer.nvidia.com/cuda-toolkit)
 [![NVIDIA NeMo](https://img.shields.io/badge/built%20on-NeMo%20Speech%203.0-76b900.svg)](https://github.com/NVIDIA-NeMo/Speech)
 [![Model](https://img.shields.io/badge/model-Parakeet--TDT-orange.svg)](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2)
+![Status](https://img.shields.io/badge/status-on%20hold-lightgrey.svg)
 [![GitHub stars](https://img.shields.io/github/stars/charles1018/NemoScribe?style=social)](https://github.com/charles1018/NemoScribe)
 
 **English** | [繁體中文](README.zh-TW.md)
@@ -21,6 +22,10 @@
 </div>
 
 ---
+
+> [!NOTE]
+> **Project Status: Development Paused (On Hold, as of 2026-12-09)**
+> Active development on NemoScribe is paused. The current codebase and locked environment (`NeMo Speech 3.0` + `nvidia/parakeet-tdt-0.6b-v2`) remain working and verified. Development will only resume if NVIDIA releases a newer, clearly stronger offline NeMo ASR model that fits consumer GPUs (~8 GB VRAM) and outperforms current open-weight alternatives. (As of December 2026, `parakeet-tdt-0.6b-v2` weights have not changed since April 2025; `nemotron-labs-unified-asr-0.6b` targets streaming/multilingual NeMo 3.1; and `NVIDIA-Nemotron-3.5-Transcribe-30B-A4B` is a 30B MoE SpeechLM outside the `.nemo` Parakeet-TDT pipeline and 8 GB VRAM class.)
 
 **NemoScribe** is a command-line **speech-to-text subtitle generator** that converts video files (MP4, MKV, AVI, MOV, WebM) into accurately timed **SRT subtitles** — entirely on your own machine. Built on the [NVIDIA NeMo Speech](https://github.com/NVIDIA-NeMo/Speech) ASR framework with [Parakeet-TDT](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) as the default model, it delivers state-of-the-art English **automatic speech recognition (ASR)** with word-level timestamps, and handles long audio (up to 3 hours) through chunked inference.
 
