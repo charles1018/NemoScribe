@@ -1,15 +1,15 @@
 [project]
 name = "nemoscribe"
-version = "0.5.0"
+version = "0.6.0"
 description = "Convert video files to SRT subtitles using NVIDIA NeMo ASR models with accurate timestamps"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "torch>=2.15,<2.16",
-    "nemo_toolkit[asr]>=3.0,<3.1",
-    "hydra-core==1.3.2",
-    "omegaconf==2.3.0",
+    "nemo_toolkit[asr]>=3.1,<3.2",
+    "hydra-core>=1.3.8,<1.4",
+    "omegaconf>=2.3,<2.4",
     "onnx>=1.23,<1.24",
 ]
 

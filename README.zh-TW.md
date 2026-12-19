@@ -10,9 +10,9 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CUDA](https://img.shields.io/badge/CUDA-13.2-green.svg)](https://developer.nvidia.com/cuda-toolkit)
-[![NVIDIA NeMo](https://img.shields.io/badge/built%20on-NeMo%20Speech%203.0-76b900.svg)](https://github.com/NVIDIA-NeMo/Speech)
+[![NVIDIA NeMo](https://img.shields.io/badge/built%20on-NeMo%20Speech%203.1-76b900.svg)](https://github.com/NVIDIA-NeMo/Speech)
 [![Model](https://img.shields.io/badge/model-Parakeet--TDT-orange.svg)](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2)
-![Status](https://img.shields.io/badge/status-on%20hold-lightgrey.svg)
+![Status](https://img.shields.io/badge/status-ON%20HOLD-red.svg)
 [![GitHub stars](https://img.shields.io/github/stars/charles1018/NemoScribe?style=social)](https://github.com/charles1018/NemoScribe)
 
 [English](README.md) | **繁體中文**
@@ -23,9 +23,14 @@
 
 ---
 
-> [!NOTE]
-> **專案狀態：暫時停止開發（On Hold，2026-12-09 起）**
-> NemoScribe 目前暫停主動開發。現有程式碼與鎖定環境（`NeMo Speech 3.0` + `nvidia/parakeet-tdt-0.6b-v2`）仍維持可正常運作；僅在 NVIDIA 上游發布適合消費級 GPU（約 8 GB VRAM）、且實測明顯超越現行開源替代方案的新一代離線 NeMo ASR 模型時，才會恢復開發。（截至 2026-12，`parakeet-tdt-0.6b-v2` 權重自 2025-04 起未更新；`nemotron-labs-unified-asr-0.6b` 屬串流／多語 NeMo 3.1 路線；`NVIDIA-Nemotron-3.5-Transcribe-30B-A4B` 則為 30B MoE 語音大模型，不屬 `.nemo` Parakeet-TDT 管線且超出 8 GB VRAM。）
+> [!CAUTION]
+> ### 🛑 **專案狀態：已暫停主動開發（ON HOLD — 2026-12-09 起）**
+>
+> **NemoScribe 目前已暫停主動開發。**
+>
+> 現有程式碼與鎖定環境（`NeMo Speech 3.1` + `nvidia/parakeet-tdt-0.6b-v2`，於 2026-12-19 完成維護升級）仍維持可正常運作。**僅在 NVIDIA 上游發布適合消費級 GPU（約 8 GB VRAM）、且實測明顯超越現行開源替代方案的新一代離線 NeMo ASR 模型時，才會恢復開發。**
+>
+> *（截至 2026-12，`parakeet-tdt-0.6b-v2` 權重自 2025-04 起未更新；`nemotron-labs-unified-asr-0.6b` 屬串流／多語 NeMo 3.1 路線；`NVIDIA-Nemotron-3.5-Transcribe-30B-A4B` 則為 30B MoE 語音大模型，不屬 `.nemo` Parakeet-TDT 管線且超出 8 GB VRAM。）*
 
 **NemoScribe** 是一個命令列**語音轉文字字幕產生器**，能將影片檔案（MP4、MKV、AVI、MOV、WebM）轉換為時間精確的 **SRT 字幕**——完全在你自己的機器上執行。基於 [NVIDIA NeMo Speech](https://github.com/NVIDIA-NeMo/Speech) ASR 框架建構，預設使用 [Parakeet-TDT](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) 模型，提供最先進的英文**自動語音辨識（ASR）**與字詞級時間戳記，並透過分段推論支援長達 3 小時的音訊。
 
@@ -122,13 +127,13 @@ cd NemoScribe
 uv sync --python 3.12
 ```
 
-目前 lockfile 會將 NeMo ASR 解到穩定版 `nemo-toolkit[asr]` 3.0 主線，並使用 PyTorch 2.15 CUDA 13.2 wheels。NeMo 敏感相依套件鎖在已驗證的 Transformers 5.x、NumPy 2.x 與 ONNX 1.23 主線；Hydra Core 1.3.2 與 OmegaConf 2.3.0 則因 NeMo Speech 3.0 上游限制而維持精確版本。
+目前 lockfile 會將 NeMo ASR 解到穩定版 `nemo-toolkit[asr]` 3.1 主線（含 Lightning 2.6.6、Hydra Core 1.3.8、OmegaConf 2.3.0），並使用 PyTorch 2.15 CUDA 13.2 wheels。NeMo 敏感相依套件鎖在已驗證的 Transformers 5.x、NumPy 2.x 與 ONNX 1.23 主線。
 
 ### 4. 設定 CUDA（強烈建議）
 
 **強烈建議啟用 GPU 加速**以獲得合理的轉錄速度。本專案已預先設定在支援的 Linux/Windows 系統安裝 CUDA 13.2 PyTorch wheel，GPU 使用者只需執行 `uv sync --python 3.12`。
 
-> **注意**：PyTorch 2.15 提供 CUDA 12.6、13.0 與 13.2 wheels；CUDA 13.2 與目前 NeMo Speech 3.0 的 CUDA 主線一致。最新矩陣請參考 [PyTorch Get Started](https://pytorch.org/get-started/locally/)。
+> **注意**：PyTorch 2.15 提供 CUDA 12.6、13.0 與 13.2 wheels；CUDA 13.2 與目前 NeMo Speech 3.1 的 CUDA 主線一致。最新矩陣請參考 [PyTorch Get Started](https://pytorch.org/get-started/locally/)。
 
 如需使用不同的 CUDA 版本，請修改 `pyproject.toml`：
 
@@ -170,7 +175,7 @@ uv sync
 
 - **NVIDIA 驅動與 CUDA**：請從 RPM Fusion（`nonfree`）安裝專有 NVIDIA 驅動與 CUDA 使用者空間函式庫（例如 `akmod-nvidia` 與 `xorg-x11-drv-nvidia-cuda`），並以 `nvidia-smi` 確認 GPU 正常偵測。由於 PyTorch `cu132` wheel 已內含 CUDA 執行期函式庫，僅執行推論時不需要另外安裝系統級 CUDA Toolkit。
 - **Python 3.12**：新版 Fedora 內建的系統 Python 版本較新（例如 Fedora 45 為 Python 3.15）。執行 `uv sync --python 3.12` 時，`uv` 會自動下載並使用受管理的 Python 3.12，不會影響系統 Python。
-- **已驗證環境**：已於 Fedora 45（RTX 3070 Laptop GPU、NVIDIA 驅動 `620.73.04`、RPM Fusion `ffmpeg 9.0.2`、`uv`、Python 3.12.16、PyTorch `2.15.0+cu132`、NeMo Speech `3.0.0`）驗證通過 `check_cuda.py`、23 項單元測試與端對端 `ab_test.vad=true` 轉錄。
+- **已驗證環境**：已於 Fedora 45（RTX 3070 Laptop GPU、NVIDIA 驅動 `620.85.02`、RPM Fusion `ffmpeg 9.0.3`、`uv`、Python 3.12.16、PyTorch `2.15.0+cu132`、NeMo Speech `3.1.0`）驗證通過 `check_cuda.py`、23 項單元測試與多段 GPU 轉錄（含 `ab_test.vad=true` 與 `decoding.use_cuda_graph_decoder=true`）。
 
 ### 選用：LLM 後處理
 
@@ -263,7 +268,9 @@ uv run nemoscribe video_path=video.mp4 \
 
 2026-08-12 升級至 NeMo Speech 3.0 後，已在同級 GPU 重新驗證預設路徑，以及 `float32` + VAD + `rnnt_fused_batch_size=0` 高風險路徑；兩者在 smoke sample 都產生內容相同且時間單調遞增的字幕。
 
-2026-11-13 以完整一集重新驗證（Chicago Fire S12E01，42 分鐘；NeMo Speech 3.0、PyTorch 2.13/CUDA 13.2、RTX 3070 Laptop GPU）：NeMo 的 CUDA graph 解碼器每次都以 `CUDA error: an illegal memory access` 中止整個行程，即使加上 `compute_dtype=float32` + `rnnt_fused_batch_size=0` 也一樣——該選項從未控制 CUDA graphs。NemoScribe 現在預設停用 CUDA graph 解碼器（`decoding.use_cuda_graph_decoder=false`）；停用後預設、VAD 與 `ab_test.vad=true` 三種執行都能完成，速度約 160x realtime，且在短樣本上與 CUDA graph 解碼器的輸出完全相同。本文指令中的 `rnnt_fused_batch_size=0` 無害，但已不再需要。
+2026-11-13 以完整一集重新驗證（Chicago Fire S12E01，42 分鐘；NeMo Speech 3.0、PyTorch 2.13/CUDA 13.2、RTX 3070 Laptop GPU）：NeMo 的 CUDA graph 解碼器每次都以 `CUDA error: an illegal memory access` 中止整個行程，即使加上 `compute_dtype=float32` + `rnnt_fused_batch_size=0` 也一樣——該選項從未控制 CUDA graphs。NemoScribe 預設停用 CUDA graph 解碼器（`decoding.use_cuda_graph_decoder=false`）；停用後預設、VAD 與 `ab_test.vad=true` 三種執行都能完成，速度約 160x realtime，且在短樣本上與 CUDA graph 解碼器的輸出完全相同。本文指令中的 `rnnt_fused_batch_size=0` 無害，但已不再需要。
+
+2026-12-19 升級至 NeMo Speech 3.1.0 後，上游 PR `#16330` 已修復由 `torch.cuda.empty_cache()` 觸發的 CUDA graph 解碼器崩潰根因。於 RTX 3070 Laptop GPU（PyTorch 2.15/CUDA 13.2）實測 927 秒多段音訊（4 段與 10 段，涵蓋 `bfloat16` 與 `float32` + VAD），啟用 `decoding.use_cuda_graph_decoder=true` 皆可順利完成，速度約 150–179x realtime（較 PyTorch 解碼器快約 2 倍），且 SRT 輸出位元組完全一致。為保守起見，預設仍維持 `decoding.use_cuda_graph_decoder=false`，需要更高速解碼時可手動加上 `decoding.use_cuda_graph_decoder=true`。
 
 ### VAD A/B 測試
 
@@ -388,7 +395,7 @@ uv run nemoscribe video_path=video.mp4 performance.calculate_rtfx=true
 | 選項 | 預設值 | 說明 |
 |------|--------|------|
 | `rnnt_fused_batch_size` | -1 | Joint fused batch size（<=0 停用 fused 步驟）。不控制 CUDA graphs |
-| `use_cuda_graph_decoder` | false | NeMo CUDA graph greedy 解碼器。預設停用：在部分 GPU 上會以 CUDA illegal memory access 中止；兩種解碼器輸出相同 |
+| `use_cuda_graph_decoder` | false | NeMo CUDA graph greedy 解碼器。為保守起見預設停用（NeMo 3.1.0 已修復 `empty_cache()` 崩潰；手動設為 `true` 可快約 2 倍且輸出一致）|
 | `rnnt_timestamp_type` | "all" | 時間戳記類型："char"、"word"、"segment"、"all" |
 | `ctc_timestamp_type` | "all" | CTC 時間戳記類型 |
 | `segment_separators` | `[".", "?", "!"]` | 在標點符號處分割片段 |

@@ -10,9 +10,9 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CUDA](https://img.shields.io/badge/CUDA-13.2-green.svg)](https://developer.nvidia.com/cuda-toolkit)
-[![NVIDIA NeMo](https://img.shields.io/badge/built%20on-NeMo%20Speech%203.0-76b900.svg)](https://github.com/NVIDIA-NeMo/Speech)
+[![NVIDIA NeMo](https://img.shields.io/badge/built%20on-NeMo%20Speech%203.1-76b900.svg)](https://github.com/NVIDIA-NeMo/Speech)
 [![Model](https://img.shields.io/badge/model-Parakeet--TDT-orange.svg)](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2)
-![Status](https://img.shields.io/badge/status-on%20hold-lightgrey.svg)
+![Status](https://img.shields.io/badge/status-ON%20HOLD-red.svg)
 [![GitHub stars](https://img.shields.io/github/stars/charles1018/NemoScribe?style=social)](https://github.com/charles1018/NemoScribe)
 
 **English** | [繁體中文](README.zh-TW.md)
@@ -23,9 +23,14 @@
 
 ---
 
-> [!NOTE]
-> **Project Status: Development Paused (On Hold, as of 2026-12-09)**
-> Active development on NemoScribe is paused. The current codebase and locked environment (`NeMo Speech 3.0` + `nvidia/parakeet-tdt-0.6b-v2`) remain working and verified. Development will only resume if NVIDIA releases a newer, clearly stronger offline NeMo ASR model that fits consumer GPUs (~8 GB VRAM) and outperforms current open-weight alternatives. (As of December 2026, `parakeet-tdt-0.6b-v2` weights have not changed since April 2025; `nemotron-labs-unified-asr-0.6b` targets streaming/multilingual NeMo 3.1; and `NVIDIA-Nemotron-3.5-Transcribe-30B-A4B` is a 30B MoE SpeechLM outside the `.nemo` Parakeet-TDT pipeline and 8 GB VRAM class.)
+> [!CAUTION]
+> ### 🛑 **Project Status: Development Paused (ON HOLD — since 2026-12-09)**
+>
+> **Active development on NemoScribe is paused.**
+>
+> The current codebase and locked environment (`NeMo Speech 3.1` + `nvidia/parakeet-tdt-0.6b-v2`, maintenance-updated on 2026-12-19) remain working and verified. **Development will only resume if NVIDIA releases a newer, clearly stronger offline NeMo ASR model that fits consumer GPUs (~8 GB VRAM) and outperforms current open-weight alternatives.**
+>
+> *(As of December 2026, `parakeet-tdt-0.6b-v2` weights have not changed since April 2025; `nemotron-labs-unified-asr-0.6b` targets streaming/multilingual NeMo 3.1; and `NVIDIA-Nemotron-3.5-Transcribe-30B-A4B` is a 30B MoE SpeechLM outside the `.nemo` Parakeet-TDT pipeline and 8 GB VRAM class.)*
 
 **NemoScribe** is a command-line **speech-to-text subtitle generator** that converts video files (MP4, MKV, AVI, MOV, WebM) into accurately timed **SRT subtitles** — entirely on your own machine. Built on the [NVIDIA NeMo Speech](https://github.com/NVIDIA-NeMo/Speech) ASR framework with [Parakeet-TDT](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) as the default model, it delivers state-of-the-art English **automatic speech recognition (ASR)** with word-level timestamps, and handles long audio (up to 3 hours) through chunked inference.
 
@@ -122,13 +127,13 @@ cd NemoScribe
 uv sync --python 3.12
 ```
 
-The lockfile resolves the stable `nemo-toolkit[asr]` 3.0 line with PyTorch 2.15 and CUDA 13.2 wheels. NeMo-sensitive dependencies are constrained to the validated Transformers 5.x, NumPy 2.x, and ONNX 1.23 lines; Hydra Core 1.3.2 and OmegaConf 2.3.0 remain exact because NeMo Speech 3.0 caps them upstream.
+The lockfile resolves the stable `nemo-toolkit[asr]` 3.1 line (with Lightning 2.6.6, Hydra Core 1.3.8, and OmegaConf 2.3.0) alongside PyTorch 2.15 and CUDA 13.2 wheels. NeMo-sensitive dependencies are constrained to the validated Transformers 5.x, NumPy 2.x, and ONNX 1.23 lines.
 
 ### 4. Configure CUDA (Strongly Recommended)
 
 **GPU acceleration is strongly recommended** for reasonable transcription speed. The project is pre-configured to install the CUDA 13.2 PyTorch wheel on supported Linux/Windows systems, so GPU users only need to run `uv sync --python 3.12`.
 
-> **Note**: PyTorch 2.15 publishes CUDA 12.6, 13.0, and 13.2 wheels. CUDA 13.2 matches the current NeMo Speech 3.0 CUDA line. See [PyTorch Get Started](https://pytorch.org/get-started/locally/) for the current matrix.
+> **Note**: PyTorch 2.15 publishes CUDA 12.6, 13.0, and 13.2 wheels. CUDA 13.2 matches the current NeMo Speech 3.1 CUDA line. See [PyTorch Get Started](https://pytorch.org/get-started/locally/) for the current matrix.
 
 If you need a different CUDA version, modify `pyproject.toml`:
 
@@ -170,7 +175,7 @@ uv sync
 
 - **NVIDIA Driver & CUDA**: Install the proprietary NVIDIA driver and CUDA user-space libraries from RPM Fusion (`nonfree`), e.g. `akmod-nvidia` and `xorg-x11-drv-nvidia-cuda`, and confirm GPU detection with `nvidia-smi`. Because the PyTorch `cu132` wheels bundle the CUDA runtime libraries, a separate system CUDA Toolkit is not required for inference.
 - **Python 3.12**: Newer Fedora releases ship a newer system Python (for example, Python 3.15 on Fedora 45). Running `uv sync --python 3.12` automatically downloads and uses a uv-managed Python 3.12 without affecting the system Python.
-- **Verified Environment**: Verified on Fedora 45 (RTX 3070 Laptop GPU, NVIDIA driver `620.73.04`, RPM Fusion `ffmpeg 9.0.2`, `uv`, Python 3.12.16, PyTorch `2.15.0+cu132`, NeMo Speech `3.0.0`) across `check_cuda.py`, the 23-test suite, and end-to-end `ab_test.vad=true` transcription.
+- **Verified Environment**: Verified on Fedora 45 (RTX 3070 Laptop GPU, NVIDIA driver `620.85.02`, RPM Fusion `ffmpeg 9.0.3`, `uv`, Python 3.12.16, PyTorch `2.15.0+cu132`, NeMo Speech `3.1.0`) across `check_cuda.py`, the 23-test suite, and multi-chunk GPU transcription (including `ab_test.vad=true` and `decoding.use_cuda_graph_decoder=true`).
 
 ### Optional: LLM Post-processing
 
@@ -263,7 +268,9 @@ Chicago Fire S12E01 validation on 2026-05-05 with NeMo 2.7.3 showed that `comput
 
 The 2026-08-12 NeMo Speech 3.0 upgrade revalidated both the default and the higher-risk `float32` + VAD + `rnnt_fused_batch_size=0` paths on the same GPU class. Both produced identical, monotonic subtitles for the smoke sample.
 
-Full-episode revalidation on 2026-11-13 (Chicago Fire S12E01, 42 min; NeMo Speech 3.0, PyTorch 2.13/CUDA 13.2, RTX 3070 Laptop GPU): NeMo's CUDA graph decoder aborted the process with `CUDA error: an illegal memory access` in every run, including with `compute_dtype=float32` + `rnnt_fused_batch_size=0` — that option never controlled CUDA graphs. NemoScribe now disables the CUDA graph decoder by default (`decoding.use_cuda_graph_decoder=false`); the default, VAD, and `ab_test.vad=true` runs then all completed at about 160x realtime, and the output is identical to the CUDA graph decoder on a short sample. `rnnt_fused_batch_size=0` in the commands here is harmless but no longer needed.
+Full-episode revalidation on 2026-11-13 (Chicago Fire S12E01, 42 min; NeMo Speech 3.0, PyTorch 2.13/CUDA 13.2, RTX 3070 Laptop GPU): NeMo's CUDA graph decoder aborted the process with `CUDA error: an illegal memory access` in every run, including with `compute_dtype=float32` + `rnnt_fused_batch_size=0` — that option never controlled CUDA graphs. NemoScribe disables the CUDA graph decoder by default (`decoding.use_cuda_graph_decoder=false`); the default, VAD, and `ab_test.vad=true` runs then all completed at about 160x realtime, and the output is identical to the CUDA graph decoder on a short sample. `rnnt_fused_batch_size=0` in the commands here is harmless but no longer needed.
+
+The 2026-12-19 NeMo Speech 3.1.0 upgrade pulls in upstream PR `#16330`, which fixes the `torch.cuda.empty_cache()` root cause behind that CUDA graph decoder crash. On an RTX 3070 Laptop GPU with PyTorch 2.15/CUDA 13.2, multi-chunk runs (927s audio across 4 and 10 chunks, both `bfloat16` and `float32` + VAD) completed cleanly with `decoding.use_cuda_graph_decoder=true` at ~150–179x realtime (~2x faster than the PyTorch decoder) and byte-identical SRT output. `decoding.use_cuda_graph_decoder` remains `false` by default as a conservative safeguard; opt in with `decoding.use_cuda_graph_decoder=true` for faster decoding.
 
 ### VAD A/B Test
 
@@ -388,7 +395,7 @@ uv run nemoscribe video_path=video.mp4 performance.calculate_rtfx=true
 | Option | Default | Description |
 |--------|---------|-------------|
 | `rnnt_fused_batch_size` | -1 | Joint fused batch size (<=0 disables the fused step). Does not control CUDA graphs |
-| `use_cuda_graph_decoder` | false | NeMo CUDA graph greedy decoder. Off by default: it can abort with a CUDA illegal memory access on some GPUs; output is identical either way |
+| `use_cuda_graph_decoder` | false | NeMo CUDA graph greedy decoder. Off by default as a conservative safeguard (NeMo 3.1.0 fixed the `empty_cache()` crash; opt in with `true` for ~2x faster decoding with identical output) |
 | `rnnt_timestamp_type` | "all" | Timestamp type: "char", "word", "segment", "all" |
 | `ctc_timestamp_type` | "all" | CTC timestamp type |
 | `segment_separators` | `[".", "?", "!"]` | Split segments at punctuation marks |

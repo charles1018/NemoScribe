@@ -5,11 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-19
 
 ### Changed
 
-- Upgraded the runtime stack to NeMo Speech 3.0, PyTorch 2.15 with CUDA 13.2, Transformers 5.23, HuggingFace Hub 2.4, NumPy 2.5, and ONNX 1.23; the minimum supported Python version is now 3.12
+- Upgraded the runtime stack to NeMo Speech 3.1 (`nemo-toolkit` 3.1.0, Lightning 2.6.6, Hydra Core 1.3.8, Lhotse 2.0.0a6, wandb 0.32.0), PyTorch 2.15 with CUDA 13.2, Transformers 5.23, HuggingFace Hub 2.4, NumPy 2.5, and ONNX 1.23; the minimum supported Python version is now 3.12
 - Upgraded optional ITN, benchmark, and LLM dependencies to their latest stable lines, including `nemo-text-processing` 1.2, jiwer 4, OpenAI 3.50, Anthropic 2.8, and json-repair 0.64
 - Changed the default LLM post-processing provider and model to OpenAI `gpt-5.4-mini` (previously Anthropic `claude-3-5-sonnet-20241022`); the OpenAI path was verified with live API calls. To keep using Anthropic, set both `llm_postprocess.provider=anthropic` and `llm_postprocess.model` (for example `claude-sonnet-5`)
 - Reused the shared SRT timestamp parser in benchmark/quality scripts; the parser now accepts both comma and dot millisecond separators
@@ -22,22 +22,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Chunked transcription no longer deletes real dialogue: merging and deduplication of chunk-overlap duplicates is now restricted to segments that straddle a chunk boundary. Previously, adjacent sentences less than 0.1 s apart and legitimately repeated lines anywhere in the video could be dropped (129 words in a 42-minute test episode; WER against the official subtitles improved from 16.00% to 13.78%)
-- Full-length videos no longer abort with `CUDA error: an illegal memory access`: NeMo's CUDA graph decoder is now disabled by default through the new `decoding.use_cuda_graph_decoder` option (default `false`). On an RTX 3070 Laptop GPU with NeMo Speech 3.0 and PyTorch 2.13 it crashed in every run of a 42-minute episode, while the PyTorch decoder completes at about 160x realtime with identical output. Set `decoding.use_cuda_graph_decoder=true` to opt back in
+- Full-length videos no longer abort with `CUDA error: an illegal memory access`: NeMo's CUDA graph decoder is disabled by default through the new `decoding.use_cuda_graph_decoder` option (default `false`). NeMo Speech 3.1.0 (PR `#16330`) also fixed the `torch.cuda.empty_cache()` root cause behind that crash, and multi-chunk RTX 3070 tests with `decoding.use_cuda_graph_decoder=true` now complete cleanly at ~2x higher speed with byte-identical output; the default remains `false` conservatively and users can opt in with `decoding.use_cuda_graph_decoder=true`
 - Corrected the `decoding.rnnt_fused_batch_size` documentation and log message: it sets NeMo's joint fused batch size and never controlled CUDA graphs, so `rnnt_fused_batch_size=0` was not a working stability workaround
 - LLM post-processing with Anthropic models now reads the text blocks of a response instead of assuming the first block is text; a leading thinking block previously failed every attempt and silently fell back to the uncorrected subtitles
 - LLM post-processing with OpenAI now sends `max_completion_tokens` instead of the deprecated `max_tokens`, which reasoning models reject, and treats an empty reply as a failed attempt
 
 ### Security
 
+- Upgraded `lightning` to `2.6.6` via NeMo Speech 3.1.0, resolving CVE-2026-58659 in the locked dependency tree; retained the local Lightning `.ckpt` VAD path rejection as defense-in-depth
 - Masked `llm_postprocess.api_key` in the configuration printed at startup; an API key passed on the command line was previously written to the log in clear text
-- Rejected local Lightning `.ckpt` VAD models before NeMo can route them through the vulnerable checkpoint loader described by CVE-2026-58659; use a NeMo registry model or trusted local `.nemo` archive
 
 ### Documentation
 
+- Marked the project as On Hold (as of 2026-12-09) pending a stronger consumer-GPU (~8 GB VRAM) offline NeMo ASR model
+- Added Fedora installation and verification notes
 - Documented a known model limitation of `parakeet-tdt-0.6b-v2`: repeated words and false starts (disfluencies) may be dropped; use `parakeet-tdt-1.1b` when verbatim disfluencies matter
 - Mentioned the free hosted API on build.nvidia.com as a no-GPU way to try the default model
 - GPU memory table: 8GB GPUs with `compute_dtype=float32` may OOM at the default `max_chunk_duration=300` on dialogue-dense content; recommend dropping to 120 (verified on Yellowstone S03E01, RTX 3070 8GB)
-- Updated installation and upgrade guidance for the NVIDIA-NeMo/Speech repository split, Python 3.12+, and the CUDA 13.2 package index
+- Updated installation and upgrade guidance for the NVIDIA-NeMo/Speech repository split, Python 3.12+, NeMo Speech 3.1.0, and the CUDA 13.2 package index
 
 ## [0.5.0] - 2026-06-11
 
