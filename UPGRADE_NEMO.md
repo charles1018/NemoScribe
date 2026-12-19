@@ -377,3 +377,51 @@ CUDA graph decoder:
   `rnnt_fused_batch_size=0` recommendation was not a real workaround.
 - The 2026-08-12 smoke test used an 11-second clip, which is a single chunk and
   does not trigger the crash. Use a multi-chunk video for upgrade validation.
+
+### NeMo Speech 3.1 Compatibility Analysis (2026-12-19)
+
+NeMo Speech 3.1.0 (`v3.1.0`, commit `3832e7dfe6b62c527d13e04453658a499521f58e`,
+published 2026-12-17) is an official stable PyPI release (`nemo-toolkit==3.1.0`;
+PyPI `3.1.1` was uploaded in error and yanked the same day). NemoScribe uses
+**PyPI release tracking**.
+
+All 11 APIs in NemoScribe's integration surface remain intact and compatible.
+The new `NEMO_TRUST_REMOTE_CODE` opt-in policy (#16771) applies to SpeechLM2
+and TTS loaders and does not affect Parakeet-TDT or MarbleNet VAD.
+
+Validated local matrix:
+
+- Fedora 45, RTX 3070 Laptop GPU, NVIDIA driver `620.85.02`, RPM Fusion `ffmpeg 9.0.3`
+- Python 3.12.16
+- `nemo-toolkit[asr]` 3.1.0
+- PyTorch 2.15.0 + CUDA 13.2
+- Lightning 2.6.6 / PyTorch Lightning 2.6.6 (resolves CVE-2026-58659)
+- Hydra Core 1.3.8 / OmegaConf 2.3.0
+- Lhotse 2.0.0a6
+- Transformers 5.23.0 + huggingface-hub 2.4.0
+- NumPy 2.5.4, ONNX 1.23.2, wandb 0.32.0
+
+Key upstream fixes verified in this release:
+
+- **CVE-2026-58659 resolved**: NeMo 3.1.0 (#16504) upgrades to
+  `lightning>=2.6.6,<2.7` and `hydra-core>=1.3.8,<1.4`. NemoScribe retains the
+  `.ckpt` VAD path rejection in `nemoscribe/vad.py` as defense-in-depth.
+- **CUDA graph decoder crash fixed (#16330 / #16670)**: NeMo now retains
+  captured CUDA graph decoder memory across `torch.cuda.empty_cache()` calls.
+  Multi-chunk validation on a 927s (15.5-min) stitched LibriSpeech video on
+  RTX 3070 Laptop GPU:
+  - 4 chunks (`max_chunk_duration=300`), `bfloat16`: `use_cuda_graph_decoder=false`
+    77.55x RTFx vs `true` 179.19x RTFx (byte-identical SRT output)
+  - 4 chunks, `float32` + VAD: `use_cuda_graph_decoder=false` 73.07x RTFx vs
+    `true` 150.17x RTFx (byte-identical SRT output)
+  - 10-chunk stress test (`max_chunk_duration=100`), `bfloat16`,
+    `use_cuda_graph_decoder=true`: completed 10/10 chunks at 162.69x RTFx
+  - `ab_test.vad=true`: completed cleanly; `.no_vad.srt` byte-identical to default
+  - `decoding.use_cuda_graph_decoder` remains `false` by default conservatively
+    until re-checked on a full real TV episode, while users can safely opt in.
+- **`change_attention_model()` bias bug fixed (#15714 / issue #16576)**:
+  `ConformerEncoder.change_attention_model()` now passes `use_bias` from the
+  encoder config. Repeated `float32` runs with `audio.long_audio_threshold=5`
+  produced byte-identical SRT output (`bfloat16` still hits a dtype mismatch
+  because newly built attention layers initialize in `float32`, so
+  `audio.long_audio_threshold` remains disabled by default).

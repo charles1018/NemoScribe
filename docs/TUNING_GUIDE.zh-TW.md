@@ -117,7 +117,9 @@ uv run nemoscribe \
 
 > **NeMo Speech 3.0 smoke 驗證（2026-08-12）**：在 RTX 3070 Laptop GPU 搭配 PyTorch 2.13/CUDA 13.2，預設路徑與 `float32` + VAD + `rnnt_fused_batch_size=0` 路徑皆能完成；兩者輸出文字相同，時間戳記也維持單調遞增。
 >
-> **完整一集重新驗證（2026-11-13）**：Chicago Fire S12E01，42 分鐘；NeMo Speech 3.0、PyTorch 2.13/CUDA 13.2、RTX 3070 Laptop GPU：NeMo 的 CUDA graph 解碼器每次都以 `CUDA error: an illegal memory access` 中止整個行程，即使加上 `compute_dtype=float32` + `rnnt_fused_batch_size=0` 也一樣——該選項從未控制 CUDA graphs。NemoScribe 現在預設停用 CUDA graph 解碼器（`decoding.use_cuda_graph_decoder=false`）；停用後預設、VAD 與 `ab_test.vad=true` 三種執行都能完成，速度約 160x realtime，且在短樣本上與 CUDA graph 解碼器的輸出完全相同。本文指令中的 `rnnt_fused_batch_size=0` 無害，但已不再需要。
+> **完整一集重新驗證（2026-11-13）**：Chicago Fire S12E01，42 分鐘；NeMo Speech 3.0、PyTorch 2.13/CUDA 13.2、RTX 3070 Laptop GPU：NeMo 的 CUDA graph 解碼器每次都以 `CUDA error: an illegal memory access` 中止整個行程，即使加上 `compute_dtype=float32` + `rnnt_fused_batch_size=0` 也一樣——該選項從未控制 CUDA graphs。NemoScribe 預設停用 CUDA graph 解碼器（`decoding.use_cuda_graph_decoder=false`）；停用後預設、VAD 與 `ab_test.vad=true` 三種執行都能完成，速度約 160x realtime，且在短樣本上與 CUDA graph 解碼器的輸出完全相同。本文指令中的 `rnnt_fused_batch_size=0` 無害，但已不再需要。
+>
+> **NeMo Speech 3.1.0 驗證（2026-12-19）**（RTX 3070 Laptop GPU、PyTorch 2.15/CUDA 13.2）：上游 PR `#16330` 已修復 CUDA graph 解碼器在 `torch.cuda.empty_cache()` 後崩潰的根因。927 秒多段實測（4 段與 10 段，含 `bfloat16` 與 `float32` + VAD）在 `decoding.use_cuda_graph_decoder=true` 下皆順利完成，速度約 150–179x realtime（約快 2 倍）且輸出位元組完全一致。預設仍保守維持 `false`，需要更快速度時可手動開啟 `decoding.use_cuda_graph_decoder=true`。
 
 > **注意**：`decoding.rnnt_timestamp_type="all"` 和 `decoding.segment_separators=[".", "?", "!"]` 為預設值，無需手動設定。Chicago Fire 實測中，`segment_gap_threshold=20` 會在保留標點分段的前提下，進一步補切過長段落。
 
